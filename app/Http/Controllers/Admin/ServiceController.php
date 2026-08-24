@@ -44,6 +44,7 @@ class ServiceController extends Controller
     $data['benefits'] = $this->parseLines($data['benefits'] ?? '');
     $data['steps'] = $this->parseLines($data['steps'] ?? '');
     $data['requirements'] = $this->parseLines($data['requirements'] ?? '');
+    $data['prices'] = $this->parsePrices($data['prices'] ?? []);
     $data['sort_order'] = $data['sort_order'] ?? 0;
     $data['is_published'] = true;
 
@@ -72,6 +73,7 @@ class ServiceController extends Controller
     $data['benefits'] = $this->parseLines($data['benefits'] ?? '');
     $data['steps'] = $this->parseLines($data['steps'] ?? '');
     $data['requirements'] = $this->parseLines($data['requirements'] ?? '');
+    $data['prices'] = $this->parsePrices($data['prices'] ?? []);
     $data['sort_order'] = $data['sort_order'] ?? 0;
 
     // category_id sudah tervalidasi (ada di tabel categories) dari dropdown
@@ -123,5 +125,25 @@ class ServiceController extends Controller
     return array_values(array_filter(
       array_map('trim', explode("\n", $text))
     ));
+  }
+
+  private function parsePrices(array $prices): array
+  {
+    $result = [];
+    foreach ($prices as $row) {
+      $label = trim($row['label'] ?? '');
+      $value = trim($row['price'] ?? '');
+      // Buang baris yang label DAN value-nya kosong
+      if ($label === '' && $value === '') {
+        continue;
+      }
+      $result[] = [
+        'label' => $label,
+        'desc' => trim($row['desc'] ?? ''),
+        'price' => $value,
+        'note' => !empty($row['note']),
+      ];
+    }
+    return array_values($result);
   }
 }

@@ -5,7 +5,7 @@
 @push('styles')
   <style>
     /* Token warna & radius/shadow sudah didefinisikan global di
-       admin.layouts.app (:root --blue-950...--shadow-blue). */
+           admin.layouts.app (:root --blue-950...--shadow-blue). */
 
     .back-link {
       display: inline-flex;
@@ -49,7 +49,7 @@
     }
 
     /* Saat dropdown icon/kategori terbuka, angkat form-group-nya di atas
-       field-field lain agar tidak tertimpa (perbaikan stacking context). */
+           field-field lain agar tidak tertimpa (perbaikan stacking context). */
     .form-group:has(.icon-picker-dropdown.open),
     .form-group:has(.category-dropdown.open) {
       z-index: 40;
@@ -615,7 +615,8 @@
       textarea,
       .icon-picker-trigger,
       .category-picker-trigger {
-        font-size: 16px; /* cegah auto-zoom Safari/Chrome iOS saat fokus input */
+        font-size: 16px;
+        /* cegah auto-zoom Safari/Chrome iOS saat fokus input */
       }
 
       .icon-grid {
@@ -672,6 +673,96 @@
       .section-label i {
         width: 22px;
         height: 22px;
+      }
+    }
+
+    /* ===== Price Repeater ===== */
+    .price-repeater {
+      grid-column: 1/-1;
+    }
+
+    .price-rows {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+      margin-bottom: .65rem;
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: 2fr 2fr 2fr auto auto;
+      gap: .6rem;
+      align-items: center;
+      padding: .75rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: var(--gray-50);
+    }
+
+    .price-row:hover {
+      border-color: var(--blue-200);
+      background: var(--blue-50);
+    }
+
+    .price-row-note {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .78rem;
+      color: var(--gray-600);
+      white-space: nowrap;
+    }
+
+    .price-row-note input[type=checkbox] {
+      width: auto;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      accent-color: #059669;
+    }
+
+    .btn-remove-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #fca5a5;
+      background: #fef2f2;
+      color: #dc2626;
+      font-size: .75rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .15s, border-color .15s;
+    }
+
+    .btn-remove-row:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+
+    @media(max-width:768px) {
+      .price-row {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+      }
+
+      .btn-remove-row {
+        grid-column: 2;
+        justify-self: end;
+      }
+    }
+
+    @media(max-width:480px) {
+      .price-row {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-remove-row {
+        justify-self: start;
       }
     }
   </style>
@@ -838,6 +929,34 @@
             placeholder="Satu persyaratan per baris">{{ old('requirements') }}</textarea>
           <span class="form-hint">Tulis satu persyaratan per baris</span>
         </div>
+
+        <hr class="section-sep">
+        <div class="section-label"><i class="fas fa-tags"></i> Paket Harga</div>
+
+        <div class="form-group full price-repeater">
+          <div class="price-rows" id="priceList">
+            @if(old('prices'))
+              @foreach(old('prices') as $i => $oldPrice)
+                <div class="price-row">
+                  <input type="text" name="prices[{{ $i }}][label]" value="{{ $oldPrice['label'] ?? '' }}"
+                    placeholder="Nama paket *" class="{{ $errors->has('prices.' . $i . '.label') ? 'input-error' : '' }}">
+                  <input type="text" name="prices[{{ $i }}][desc]" value="{{ $oldPrice['desc'] ?? '' }}"
+                    placeholder="Keterangan (opsional)">
+                  <input type="text" name="prices[{{ $i }}][price]" value="{{ $oldPrice['price'] ?? '' }}"
+                    placeholder="Harga / teks *" class="{{ $errors->has('prices.' . $i . '.price') ? 'input-error' : '' }}">
+                  <label class="price-row-note">
+                    <input type="checkbox" name="prices[{{ $i }}][note]" value="1" {{ !empty($oldPrice['note']) ? 'checked' : '' }}> Catatan
+                  </label>
+                  <button type="button" class="btn-remove-row" title="Hapus baris"><i class="fas fa-times"></i></button>
+                </div>
+              @endforeach
+            @endif
+          </div>
+          <button type="button" class="btn btn-outline" id="addPriceRowBtn" style="width:fit-content;">
+            <i class="fas fa-plus"></i> Tambah Paket Harga
+          </button>
+          <span class="form-hint">Centang "Catatan" jika nilai ini bukan nominal harga (tampil hijau di frontend).</span>
+        </div>
       </div>
 
       <div class="form-actions">
@@ -983,11 +1102,11 @@
         }
 
         grid.innerHTML = filtered.map(([name]) => `
-          <div class="icon-grid-item ${name === selected ? 'selected' : ''}" data-icon="${name}">
-            <i class="fas fa-${name}"></i>
-            <span>${name}</span>
-          </div>
-        `).join('');
+              <div class="icon-grid-item ${name === selected ? 'selected' : ''}" data-icon="${name}">
+                <i class="fas fa-${name}"></i>
+                <span>${name}</span>
+              </div>
+            `).join('');
 
         grid.querySelectorAll('.icon-grid-item').forEach(item => {
           item.addEventListener('click', () => selectIcon(item.dataset.icon));
@@ -1059,6 +1178,45 @@
         fileInput.value = '';
         previewImg.src = '';
         previewWrap.classList.remove('show');
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const list = document.getElementById('priceList');
+      const addBtn = document.getElementById('addPriceRowBtn');
+      // Index counter — dimulai dari jumlah baris yang sudah di-render (old input)
+      let priceIndex = list.querySelectorAll('.price-row').length;
+
+      function makeRow(idx, data) {
+        data = data || {};
+        const row = document.createElement('div');
+        row.className = 'price-row';
+        row.innerHTML = `
+              <input type="text" name="prices[${idx}][label]" value="${escHtml(data.label || '')}" placeholder="Nama paket *">
+              <input type="text" name="prices[${idx}][desc]" value="${escHtml(data.desc || '')}" placeholder="Keterangan (opsional)">
+              <input type="text" name="prices[${idx}][value]" value="${escHtml(data.value || '')}" placeholder="Harga / teks *">
+              <label class="price-row-note">
+                <input type="checkbox" name="prices[${idx}][note]" value="1" ${data.note ? 'checked' : ''}> Catatan
+              </label>
+              <button type="button" class="btn-remove-row" title="Hapus baris"><i class="fas fa-times"></i></button>
+            `;
+        row.querySelector('.btn-remove-row').addEventListener('click', () => row.remove());
+        return row;
+      }
+
+      function escHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // Attach remove listener ke baris yang sudah ada (old input)
+      list.querySelectorAll('.price-row').forEach(row => {
+        row.querySelector('.btn-remove-row').addEventListener('click', () => row.remove());
+      });
+
+      addBtn.addEventListener('click', () => {
+        list.appendChild(makeRow(priceIndex++));
       });
     })();
   </script>

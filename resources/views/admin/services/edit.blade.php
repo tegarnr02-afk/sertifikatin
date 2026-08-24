@@ -5,7 +5,7 @@
 @push('styles')
   <style>
     /* Token warna & radius/shadow sudah didefinisikan global di
-       admin.layouts.app (:root --blue-950...--shadow-blue). */
+           admin.layouts.app (:root --blue-950...--shadow-blue). */
 
     .back-link {
       display: inline-flex;
@@ -568,8 +568,8 @@
     }
 
     /* ══════════════════════════════════════════════════
-       MOBILE (≤768px — selaras breakpoint sidebar admin)
-    ══════════════════════════════════════════════════ */
+           MOBILE (≤768px — selaras breakpoint sidebar admin)
+        ══════════════════════════════════════════════════ */
     @media (max-width: 768px) {
       .back-link {
         margin-bottom: .85rem;
@@ -633,7 +633,7 @@
       }
 
       /* Tombol aksi (Perbarui / Batal) full-width bertumpuk supaya
-         area sentuh besar dan tidak berdesakan */
+             area sentuh besar dan tidak berdesakan */
       .form-actions {
         flex-direction: column;
         gap: .6rem;
@@ -654,6 +654,96 @@
 
       .form-card {
         padding: 1rem .9rem;
+      }
+    }
+
+    /* ===== Price Repeater ===== */
+    .price-repeater {
+      grid-column: 1/-1;
+    }
+
+    .price-rows {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+      margin-bottom: .65rem;
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: 2fr 2fr 2fr auto auto;
+      gap: .6rem;
+      align-items: center;
+      padding: .75rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: var(--gray-50);
+    }
+
+    .price-row:hover {
+      border-color: var(--blue-200);
+      background: var(--blue-50);
+    }
+
+    .price-row-note {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .78rem;
+      color: var(--gray-600);
+      white-space: nowrap;
+    }
+
+    .price-row-note input[type=checkbox] {
+      width: auto;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      accent-color: #059669;
+    }
+
+    .btn-remove-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #fca5a5;
+      background: #fef2f2;
+      color: #dc2626;
+      font-size: .75rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .15s, border-color .15s;
+    }
+
+    .btn-remove-row:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+
+    @media(max-width:768px) {
+      .price-row {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+      }
+
+      .btn-remove-row {
+        grid-column: 2;
+        justify-self: end;
+      }
+    }
+
+    @media(max-width:480px) {
+      .price-row {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-remove-row {
+        justify-self: start;
       }
     }
   </style>
@@ -731,8 +821,7 @@
               <span class="icon-preview-text" id="iconPreviewText">fa-certificate</span>
               <i class="fas fa-chevron-down" style="margin-left:auto;font-size:.7rem;color:var(--gray-400);"></i>
             </button>
-            <input type="hidden" name="icon" id="iconInput"
-              value="{{ old('icon', $service->icon ?: 'fa-certificate') }}">
+            <input type="hidden" name="icon" id="iconInput" value="{{ old('icon', $service->icon ?: 'fa-certificate') }}">
 
             <div class="icon-picker-dropdown" id="iconDropdown">
               <input type="text" class="icon-search" id="iconSearch"
@@ -747,7 +836,8 @@
           <label>Status <span class="req">*</span></label>
           <select name="status">
             <option value="active" {{ old('status', $service->status) === 'active' ? 'selected' : '' }}>Aktif</option>
-            <option value="inactive" {{ old('status', $service->status) === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
+            <option value="inactive" {{ old('status', $service->status) === 'inactive' ? 'selected' : '' }}>Nonaktif
+            </option>
           </select>
         </div>
 
@@ -837,8 +927,42 @@
 
         <div class="form-group full">
           <label>Persyaratan</label>
-          <textarea name="requirements" rows="4">{{ old('requirements', implode("\n", $service->requirements ?? [])) }}</textarea>
+          <textarea name="requirements"
+            rows="4">{{ old('requirements', implode("\n", $service->requirements ?? [])) }}</textarea>
           <span class="form-hint">Satu persyaratan per baris</span>
+        </div>
+
+        <hr class="section-sep">
+        <div class="section-label"><i class="fas fa-tags"></i> Paket Harga</div>
+
+        <div class="form-group full price-repeater">
+          <div class="price-rows" id="priceList">
+            @php
+              $editPrices = old('prices', $service->prices ?? []);
+              if (empty($editPrices)) {
+                $editPrices = [['label' => '', 'desc' => '', 'price' => '', 'note' => false]];
+              }
+            @endphp
+            @foreach($editPrices as $i => $p)
+              <div class="price-row">
+                <input type="text" name="prices[{{ $i }}][label]" value="{{ $p['label'] ?? '' }}" placeholder="Nama paket *"
+                  class="{{ $errors->has('prices.' . $i . '.label') ? 'input-error' : '' }}">
+                <input type="text" name="prices[{{ $i }}][desc]" value="{{ $p['desc'] ?? '' }}"
+                  placeholder="Keterangan (opsional)">
+                <input type="text" name="prices[{{ $i }}][price]" value="{{ $p['price'] ?? '' }}"
+                  placeholder="Harga / teks *" class="{{ $errors->has('prices.' . $i . '.price') ? 'input-error' : '' }}">
+                <label class="price-row-note">
+                  <input type="checkbox" name="prices[{{ $i }}][note]" value="1" {{ !empty($p['note']) ? 'checked' : '' }}>
+                  Catatan
+                </label>
+                <button type="button" class="btn-remove-row" title="Hapus baris"><i class="fas fa-times"></i></button>
+              </div>
+            @endforeach
+          </div>
+          <button type="button" class="btn btn-outline" id="addPriceRowBtn" style="width:fit-content;">
+            <i class="fas fa-plus"></i> Tambah Paket Harga
+          </button>
+          <span class="form-hint">Centang "Catatan" jika nilai ini bukan nominal harga (tampil hijau di frontend).</span>
         </div>
       </div>
 
@@ -985,11 +1109,11 @@
         }
 
         grid.innerHTML = filtered.map(([name]) => `
-          <div class="icon-grid-item ${name === selected ? 'selected' : ''}" data-icon="${name}">
-            <i class="fas fa-${name}"></i>
-            <span>${name}</span>
-          </div>
-        `).join('');
+              <div class="icon-grid-item ${name === selected ? 'selected' : ''}" data-icon="${name}">
+                <i class="fas fa-${name}"></i>
+                <span>${name}</span>
+              </div>
+            `).join('');
 
         grid.querySelectorAll('.icon-grid-item').forEach(item => {
           item.addEventListener('click', () => selectIcon(item.dataset.icon));
@@ -1086,6 +1210,43 @@
           removedMsg.classList.remove('show');
         });
       }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const list = document.getElementById('priceList');
+      const addBtn = document.getElementById('addPriceRowBtn');
+      let priceIndex = list.querySelectorAll('.price-row').length;
+
+      function makeRow(idx, data) {
+        data = data || {};
+        const row = document.createElement('div');
+        row.className = 'price-row';
+        row.innerHTML = `
+              <input type="text" name="prices[${idx}][label]" value="${escHtml(data.label || '')}" placeholder="Nama paket *">
+              <input type="text" name="prices[${idx}][desc]" value="${escHtml(data.desc || '')}" placeholder="Keterangan (opsional)">
+              <input type="text" name="prices[${idx}][price]" value="${escHtml(data.price || '')}" placeholder="Harga / teks *">
+              <label class="price-row-note">
+                <input type="checkbox" name="prices[${idx}][note]" value="1" ${data.note ? 'checked' : ''}> Catatan
+              </label>
+              <button type="button" class="btn-remove-row" title="Hapus baris"><i class="fas fa-times"></i></button>
+            `;
+        row.querySelector('.btn-remove-row').addEventListener('click', () => row.remove());
+        return row;
+      }
+
+      function escHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      list.querySelectorAll('.price-row').forEach(row => {
+        row.querySelector('.btn-remove-row').addEventListener('click', () => row.remove());
+      });
+
+      addBtn.addEventListener('click', () => {
+        list.appendChild(makeRow(priceIndex++));
+      });
     })();
   </script>
 @endpush

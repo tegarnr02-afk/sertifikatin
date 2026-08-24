@@ -27,6 +27,11 @@ class UpdateServiceRequest extends FormRequest
       'requirements' => ['nullable', 'string'],
       'status' => ['required', Rule::in(['active', 'inactive'])],
       'sort_order' => ['nullable', 'integer', 'min:0'],
+      'prices' => ['nullable', 'array'],
+      'prices.*.label' => ['required_with:prices', 'string', 'max:255'],
+      'prices.*.desc' => ['nullable', 'string', 'max:255'],
+      'prices.*.price' => ['required_with:prices', 'string', 'max:100'],
+      'prices.*.note' => ['nullable', 'boolean'],
     ];
   }
 }

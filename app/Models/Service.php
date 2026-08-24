@@ -20,6 +20,7 @@ class Service extends Model
     'requirements',
     'status',
     'sort_order',
+    'prices',
   ];
 
   protected $casts = [
@@ -27,6 +28,7 @@ class Service extends Model
     'steps' => 'array',
     'requirements' => 'array',
     'sort_order' => 'integer',
+    'prices' => 'array',
   ];
 
   // ─── Relasi ──────────────────────────────────────────────────────

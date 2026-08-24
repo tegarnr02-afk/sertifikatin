@@ -231,6 +231,48 @@
         grid-template-columns: 1fr;
       }
     }
+
+    .price-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .price-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background: #FAFAFA;
+    }
+
+    .price-label {
+      font-weight: 600;
+      font-size: 14px;
+      color: #1E3A5F;
+    }
+
+    .price-desc {
+      font-weight: 400;
+      font-size: 12px;
+      color: #9CA3AF;
+      margin-top: 2px;
+    }
+
+    .price-value {
+      font-weight: 700;
+      font-size: 15px;
+      color: #880f06;
+      white-space: nowrap;
+    }
+
+    .price-note {
+      font-size: 13px;
+      color: #059669;
+    }
   </style>
 @endpush
 
@@ -254,11 +296,14 @@
         <div>
           <p
             style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#60A5FA;margin-bottom:8px">
-           {{ $service->category->name }}</p>
+            {{ $service->category->name }}
+          </p>
           <h1 style="font-size:clamp(24px,4vw,36px);font-weight:800;line-height:1.2;margin-bottom:14px;">
-            {{ $service->name }}</h1>
+            {{ $service->name }}
+          </h1>
           <p style="font-size:15px;color:rgba(255,255,255,.75);max-width:680px;line-height:1.65;">
-            {{ $service->short_description }}</p>
+            {{ $service->short_description }}
+          </p>
         </div>
       </div>
     </div>
@@ -305,6 +350,30 @@
                   <li>{{ $benefit }}</li>
                 @endforeach
               </ul>
+            </div>
+          @endif
+
+          {{-- Prices --}}
+          @if($service->prices)
+            <div class="card-section">
+              <h2 class="section-title"><i class="fas fa-tags"></i> Harga {{ $service->name }}</h2>
+              <div class="price-list">
+                @foreach($service->prices as $price)
+                  <div class="price-item">
+                    <div>
+                      <div class="price-label">{{ $price['label'] }}</div>
+                      @if(!empty($price['desc']))
+                        <div class="price-desc">{{ $price['desc'] }}</div>
+                      @endif
+                    </div>
+                    <div class="price-value {{ !empty($price['note']) ? 'price-note' : '' }}">
+                      {{ $price['price'] ?? '' }}
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+              <p style="font-size:12px;color:#9CA3AF;margin-top:10px">* Belum termasuk biaya dokumen penerapan dan kunjungan
+                audit. Syarat dan ketentuan berlaku.</p>
             </div>
           @endif
 

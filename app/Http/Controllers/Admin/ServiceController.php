@@ -52,7 +52,7 @@ class ServiceController extends Controller
 
     if ($request->hasFile('featured_image')) {
       $data['featured_image'] = $request->file('featured_image')
-        ->store('services', 'public');
+        ->store('services', 'public_direct');
     }
 
     Service::create($data);
@@ -81,7 +81,7 @@ class ServiceController extends Controller
     // User menekan tombol hapus gambar (tanpa upload gambar baru)
     if ($request->boolean('remove_image') && !$request->hasFile('featured_image')) {
       if ($service->featured_image && !Str::startsWith($service->featured_image, 'http')) {
-        Storage::disk('public')->delete($service->featured_image);
+        Storage::disk('public_direct')->delete($service->featured_image);
       }
       $data['featured_image'] = null;
     }
@@ -89,10 +89,10 @@ class ServiceController extends Controller
     if ($request->hasFile('featured_image')) {
       // Hapus gambar lama jika bukan URL
       if ($service->featured_image && !Str::startsWith($service->featured_image, 'http')) {
-        Storage::disk('public')->delete($service->featured_image);
+        Storage::disk('public_direct')->delete($service->featured_image);
       }
       $data['featured_image'] = $request->file('featured_image')
-        ->store('services', 'public');
+        ->store('services', 'public_direct');
     }
 
     $service->update($data);
@@ -103,7 +103,7 @@ class ServiceController extends Controller
   public function destroy(Service $service)
   {
     if ($service->featured_image && !Str::startsWith($service->featured_image, 'http')) {
-      Storage::disk('public')->delete($service->featured_image);
+      Storage::disk('public_direct')->delete($service->featured_image);
     }
     $service->delete();
     return redirect()->route('admin.services.index')

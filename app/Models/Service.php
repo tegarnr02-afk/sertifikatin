@@ -52,7 +52,7 @@ class Service extends Model
   /**
    * URL gambar layanan.
    * - URL external (https://...) → digunakan langsung
-   * - Path storage → asset('storage/' . path)
+   * - Path uploads → asset('uploads/' . path)
    * - Null → placeholder
    */
   public function getImageUrlAttribute(): string
@@ -61,7 +61,7 @@ class Service extends Model
       return $this->featured_image;
     }
     if ($this->featured_image) {
-      return asset('storage/' . $this->featured_image);
+      return asset('uploads/' . $this->featured_image);
     }
     return 'https://placehold.co/800x420/2563eb/ffffff?text=' . urlencode($this->name);
   }

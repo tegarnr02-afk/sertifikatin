@@ -41,7 +41,19 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/') . '/storage',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // ─── Disk tanpa symlink — untuk shared hosting ──────────────
+        // File disimpan langsung ke public/uploads, dapat diakses
+        // lewat browser tanpa perlu `php artisan storage:link`.
+        'public_direct' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/') . '/uploads',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

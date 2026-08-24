@@ -47,7 +47,7 @@ class BlogController extends Controller
     }
 
     if ($request->hasFile('image')) {
-      $data['image'] = $request->file('image')->store('blogs', 'public');
+      $data['image'] = $request->file('image')->store('blogs', 'public_direct');
     }
 
     Blog::create($data);
@@ -74,12 +74,12 @@ class BlogController extends Controller
 
     if ($request->hasFile('image')) {
       if ($blog->image && !Str::startsWith($blog->image, 'http')) {
-        Storage::disk('public')->delete($blog->image);
+        Storage::disk('public_direct')->delete($blog->image);
       }
-      $data['image'] = $request->file('image')->store('blogs', 'public');
+      $data['image'] = $request->file('image')->store('blogs', 'public_direct');
     } elseif ($request->boolean('remove_image')) {
       if ($blog->image && !Str::startsWith($blog->image, 'http')) {
-        Storage::disk('public')->delete($blog->image);
+        Storage::disk('public_direct')->delete($blog->image);
       }
       $data['image'] = null;
     }
@@ -92,7 +92,7 @@ class BlogController extends Controller
   public function destroy(Blog $blog)
   {
     if ($blog->image && !Str::startsWith($blog->image, 'http')) {
-      Storage::disk('public')->delete($blog->image);
+      Storage::disk('public_direct')->delete($blog->image);
     }
     $blog->delete();
     return redirect()->route('admin.blogs.index')
@@ -102,7 +102,7 @@ class BlogController extends Controller
   public function toggleStatus(Blog $blog)
   {
     $blog->update([
-      'is_published' => ! $blog->is_published,
+      'is_published' => !$blog->is_published,
     ]);
 
     return back()->with('success', 'Status artikel diperbarui.');
@@ -118,10 +118,10 @@ class BlogController extends Controller
       'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120', // max 5MB
     ]);
 
-    $path = $request->file('image')->store('blogs/content', 'public');
+    $path = $request->file('image')->store('blogs/content', 'public_direct');
 
     return response()->json([
-      'url' => Storage::url($path),
+      'url' => asset('uploads/' . $path),
     ]);
   }
 }

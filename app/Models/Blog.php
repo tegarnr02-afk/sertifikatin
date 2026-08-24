@@ -8,8 +8,14 @@ use Illuminate\Support\Str;
 class Blog extends Model
 {
     protected $fillable = [
-        'title', 'slug', 'excerpt', 'content',
-        'category', 'category_id', 'image', 'is_published',
+        'title',
+        'slug',
+        'excerpt',
+        'content',
+        'category',
+        'category_id',
+        'image',
+        'is_published',
     ];
 
     protected $casts = ['is_published' => 'boolean'];
@@ -43,7 +49,7 @@ class Blog extends Model
             return $this->image;
         }
         if ($this->image) {
-            return asset('storage/' . $this->image);
+            return asset('uploads/' . $this->image);
         }
         return 'https://via.placeholder.com/800x420/2563eb/ffffff?text=' . urlencode($this->title);
     }
@@ -51,7 +57,7 @@ class Blog extends Model
     /** Share ke WhatsApp */
     public function getWhatsappShareUrlAttribute(): string
     {
-        $url  = route('blogs.show', $this->slug);
+        $url = route('blogs.show', $this->slug);
         $text = urlencode($this->title . ' ' . $url);
         return 'https://wa.me/?text=' . $text;
     }

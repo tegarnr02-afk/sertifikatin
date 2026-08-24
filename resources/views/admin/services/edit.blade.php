@@ -725,25 +725,76 @@
       border-color: #f87171;
     }
 
-    @media(max-width:768px) {
-      .price-row {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto auto auto;
-      }
-
-      .btn-remove-row {
-        grid-column: 2;
-        justify-self: end;
-      }
+    .btn-add-price {
+      width: fit-content;
     }
 
-    @media(max-width:480px) {
+    /* ===== Price Repeater — Mobile (stacked card) ===== */
+    @media(max-width:768px) {
+      .price-rows {
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
       .price-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "label label"
+          "desc desc"
+          "price price"
+          "note remove";
+        gap: .7rem;
+        padding: 1rem;
+        border-radius: var(--radius-lg, 12px);
+        background: var(--gray-50);
+        border: 1.5px solid var(--gray-200);
+        margin-bottom: .1rem;
+      }
+
+      /* setiap input (nama paket, keterangan, harga) full-width & jadi baris sendiri */
+      .price-row input[type=text] {
+        grid-column: 1/-1;
+        font-size: 16px; /* min 16px biar iOS Safari tidak auto-zoom saat fokus */
+        padding: .8rem .9rem;
+      }
+
+      .price-row input[name$="[label]"] {
+        grid-area: label;
+      }
+
+      .price-row input[name$="[desc]"] {
+        grid-area: desc;
+      }
+
+      .price-row input[name$="[price]"],
+      .price-row input[name$="[value]"] {
+        grid-area: price;
+      }
+
+      /* checkbox "Catatan" & tombol hapus sejajar di baris bawah */
+      .price-row-note {
+        grid-area: note;
+        font-size: .9rem;
+        padding: .35rem 0;
+      }
+
+      .price-row-note input[type=checkbox] {
+        width: 21px;
+        height: 21px;
+        flex-shrink: 0;
       }
 
       .btn-remove-row {
-        justify-self: start;
+        grid-area: remove;
+        justify-self: end;
+        align-self: center;
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+      }
+
+      .btn-add-price {
+        width: 100%;
       }
     }
   </style>
@@ -959,7 +1010,7 @@
               </div>
             @endforeach
           </div>
-          <button type="button" class="btn btn-outline" id="addPriceRowBtn" style="width:fit-content;">
+          <button type="button" class="btn btn-outline btn-add-price" id="addPriceRowBtn">
             <i class="fas fa-plus"></i> Tambah Paket Harga
           </button>
           <span class="form-hint">Centang "Catatan" jika nilai ini bukan nominal harga (tampil hijau di frontend).</span>
